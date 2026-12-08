@@ -16,3 +16,12 @@
 - **Cause** : entre guillemets doubles, Bash exécute le texte placé entre accents graves (substitution de commande)
 - **Solution** : écrire le fichier avec un heredoc protégé (`cat > fichier << 'EOF'`), qui n'interprète rien
 - **Prévention** : pour du texte brut, utiliser des guillemets simples ou un heredoc entre apostrophes
+
+## INC-003 - Horloge du serveur en retard de 5 jours (2026-12-08)
+
+- **Serveur** : srv01
+- **Symptôme** : fichiers créés le 8 décembre datés du 3 décembre
+- **Diagnostic** : `timedatectl` indique "System clock synchronized: no" ; heure système (3 déc.) différente de l'horloge matérielle RTC (8 déc.)
+- **Cause** : VM mise en pause dans VMware ; au réveil, l'horloge système est repartie de l'heure de la pause, et chrony ne corrige qu'à petits pas après le démarrage
+- **Solution** : `sudo chronyc makestep` pour forcer la remise à l'heure
+- **Prévention** : éteindre la VM proprement (`sudo poweroff`) au lieu de la suspendre ; un écart d'horloge de plus de 5 min bloque Kerberos (freeIPA, Active Directory)
