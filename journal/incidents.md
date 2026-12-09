@@ -25,3 +25,12 @@
 - **Cause** : VM mise en pause dans VMware ; au réveil, l'horloge système est repartie de l'heure de la pause, et chrony ne corrige qu'à petits pas après le démarrage
 - **Solution** : `sudo chronyc makestep` pour forcer la remise à l'heure
 - **Prévention** : éteindre la VM proprement (`sudo poweroff`) au lieu de la suspendre ; un écart d'horloge de plus de 5 min bloque Kerberos (freeIPA, Active Directory)
+
+## INC-004 - Compte supprimé sans archive (2026-12-10)
+
+- **Serveur** : srv01
+- **Symptôme** : `sudo tar -czf ...` renvoie "tar : commande introuvable", puis `userdel -r paul` supprime /home/paul sans sauvegarde
+- **Cause** : tar absent de l'installation minimale ; la procédure a continué malgré l'échec d'une étape
+- **Impact** : faible, /home/paul ne contenait que des fichiers par défaut ; les fichiers d'équipe avaient été transférés à mkcy011 avant la suppression
+- **Solution** : `sudo dnf install -y tar`
+- **Prévention** : vérifier le résultat de chaque étape ; enchaîner archive et suppression avec `&&` pour que la suppression ne s'exécute que si l'archive a réussi
