@@ -34,3 +34,12 @@
 - **Impact** : faible, /home/paul ne contenait que des fichiers par défaut ; les fichiers d'équipe avaient été transférés à mkcy011 avant la suppression
 - **Solution** : `sudo dnf install -y tar`
 - **Prévention** : vérifier le résultat de chaque étape ; enchaîner archive et suppression avec `&&` pour que la suppression ne s'exécute que si l'archive a réussi
+
+## INC-005 - Récidive de l'horloge désynchronisée (2026-12-10)
+
+- **Serveur** : srv01
+- **Symptôme** : `dnf` affiche une vérification datée du 9 déc. 04:36 alors qu'on est le 10 déc. vers 16 h ; /srv/compta daté du 9 déc. 03:41
+- **Cause** : même cause qu'INC-003 (VM suspendue) ; la prévention d'INC-003 reposait sur une habitude humaine (éteindre proprement), qui n'a pas été tenue
+- **Solution immédiate** : `sudo chronyc makestep`
+- **Solution définitive** : dans /etc/chrony.conf, `makestep 1.0 3` remplacé par `makestep 1.0 -1` (correction autorisée à tout moment), puis `sudo systemctl restart chronyd` ; vérifié avec `timedatectl` (synchronized: yes)
+- **Leçon** : une prévention qui dépend de la mémoire humaine finit par échouer ; préférer une correction technique
